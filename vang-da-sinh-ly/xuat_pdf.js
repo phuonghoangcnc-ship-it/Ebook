@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const path=require('path');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+path.resolve(__dirname,'ebook.html'));await p.evaluate(()=>document.fonts.ready);
+const o=await p.evaluate(()=>[...document.querySelectorAll('.page')].flatMap((s,i)=>{const c=s.querySelector('.c')||s.querySelector('.toc');if(!c)return[];const t=c.getBoundingClientRect(),m=Math.max(...[...c.children].map(e=>e.getBoundingClientRect().bottom)),lim=s.getBoundingClientRect().bottom-14*96/25.4;return [`${i}: còn trống ${((lim-m)*25.4/96).toFixed(0)}mm`]}));console.log(o.join('\n'));
+await p.pdf({path:path.resolve(__dirname,'Chăm sóc bé vàng da sinh lý bằng sữa mẹ.pdf'),preferCSSPageSize:true,printBackground:true,tagged:true,outline:false});await b.close()})()
