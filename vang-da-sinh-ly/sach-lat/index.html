@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Chăm sóc bé vàng da sinh lý bằng sữa mẹ hoàn toàn</title>
+<meta name="claude:search" content="Sách lật (flipbook) 14 trang về vàng da sinh lý ở trẻ sơ sinh, tông hồng, ảnh mẹ và bé. Người đọc vuốt hoặc bấm để lật từng trang, chọn phần trong mục lục, xem toàn màn hình.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--h:#B8127F;--p:#EB61AE;--l:#FB9ADA;--bg:#FFE6F4;--ink:#3A1230;--nut:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#3A1230;--ink:#FFE6F4;--nut:#5A2249;--h:#FFB9E3}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#3A1230;--ink:#FFE6F4;--nut:#5A2249;--h:#FFB9E3}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Be Vietnam Pro",system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
+#khung{flex:none}
+.t{background:#fff;overflow:hidden}
+.t img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+nav{display:flex;gap:8px;align-items:center;justify-content:center;padding:4px 12px 14px;flex-wrap:wrap}
+button,select{font:inherit;font-weight:600;color:var(--h);background:var(--nut);border:0;border-radius:22px;height:44px;padding:0 16px;cursor:pointer}
+button{min-width:44px}
+select{max-width:140px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+output{min-width:66px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#to{display:none}button,select{padding:0 13px}}
+</style></head><body>
+<main><div id="khung"></div></main>
+<nav aria-label="Lật sách">
+<button id="truoc" aria-label="Trang trước">‹</button>
+<output id="so">1 / 14</output>
+<button id="sau" aria-label="Trang sau">›</button>
+<select id="phan" aria-label="Mục lục"></select>
+<button id="to">Toàn màn hình</button>
+</nav>
+<script src="page-flip.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const TONG = 14, TI_LE = 210 / 148;
+  // [tên hiện trong mục lục, vị trí trang tính từ 0]
+  const PHAN = [['Bìa', 0], ['Mục lục', 1], ['Phần 1', 2], ['Phần 2', 4], ['Phần 3', 6], ['Phần 4', 8], ['Phần 5', 9], ['Phần 6', 11], ['Khi nào đi khám', 12]];
+  $('phan').innerHTML = PHAN.map(([ten, i]) => `<option value="${i}">${ten}</option>`).join('');
+
+  let sach, trang = 0, cuoi = '';
+  const it = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function hien() {
+    const doi = sach.getOrientation() === 'landscape' && trang > 0 && trang < TONG - 1;
+    const het = doi ? Math.min(trang + 2, TONG) : trang + 1;
+    $('so').textContent = doi ? `${trang + 1}-${het} / ${TONG}` : `${trang + 1} / ${TONG}`;
+    $('truoc').disabled = trang === 0;
+    $('sau').disabled = het >= TONG;
+    let chon = 0;
+    for (const [, i] of PHAN) if (i < het) chon = i;
+    $('phan').value = chon;
+  }
+
+  function dung() {
+    const m = document.querySelector('main');
+    const W = m.clientWidth - 24, H = m.clientHeight - 24;
+    const haiTrang = W >= 700 && W > H;
+    const rong = Math.floor(Math.min(haiTrang ? W / 2 : W, H / TI_LE));
+    const cao = Math.floor(rong * TI_LE);
+    const moi = `${haiTrang}-${rong}`;
+    if (moi === cuoi || rong < 50) return;
+    cuoi = moi;
+    const giu = trang;
+    if (sach) sach.destroy();
+    const hop = document.createElement('div');
+    $('khung').replaceChildren(hop);
+    $('khung').style.width = (haiTrang ? rong * 2 : rong) + 'px';
+    $('khung').style.height = cao + 'px';
+    for (let i = 1; i <= TONG; i++) {
+      const d = document.createElement('div');
+      d.className = 't';
+      const a = new Image();
+      a.src = `trang/t-${String(i).padStart(2, '0')}.jpg`;
+      a.alt = `Trang ${i} trong ${TONG}`;
+      a.draggable = false;
+      d.append(a);
+      hop.append(d);
+    }
+    sach = new St.PageFlip(hop, {
+      width: rong, height: cao, size: 'fixed', showCover: true, usePortrait: !haiTrang,
+      flippingTime: it ? 1 : 750, maxShadowOpacity: .35, mobileScrollSupport: false, startPage: giu,
+    });
+    sach.loadFromHTML(hop.querySelectorAll('.t'));
+    sach.on('flip', e => { trang = e.data; hien(); });
+    trang = sach.getCurrentPageIndex();
+    hien();
+  }
+
+  $('truoc').addEventListener('click', () => sach.flipPrev());
+  $('sau').addEventListener('click', () => sach.flipNext());
+  $('phan').addEventListener('change', e => sach.turnToPage(+e.target.value));
+  addEventListener('keydown', e => {
+    if (e.target.id === 'phan') return;
+    if (e.key === 'ArrowLeft') sach.flipPrev();
+    if (e.key === 'ArrowRight') sach.flipNext();
+  });
+  $('to').addEventListener('click', () => {
+    const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    p?.catch(() => { $('to').hidden = true; });
+  });
+  let cho;
+  addEventListener('resize', () => { clearTimeout(cho); cho = setTimeout(dung, 200); });
+  dung();
+}
+</script></body></html>

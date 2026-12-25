@@ -1,0 +1,9 @@
+# Ảnh người thật chưa rõ quyền dùng, repo công khai nên không đưa lên
+vang-da-sinh-ly/anh/
+vang-da-sinh-ly/*.pdf
+vang-da-sinh-ly/ebook.html
+vang-da-sinh-ly/ebook_v2.html
+trang/
+# Sách làm bằng bo-cong-cu: ảnh và kết quả không đưa lên repo công khai
+**/anh/
+**/ra/
